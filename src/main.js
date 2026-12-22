@@ -455,7 +455,7 @@ class Game extends Phaser.Scene
             return;
         }
 
-        const forward = this.cursors.right.isDown || this.keys.D.isDown;
+        const forward = this.cursors.right.isDown || this.keys.D.isDown || this.input.pointer1.isDown;
         const stop = this.cursors.left.isDown || this.keys.A.isDown || this.cursors.space.isDown;
 
         if (forward && !stop)
