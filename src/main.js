@@ -63,8 +63,8 @@ class Game extends Phaser.Scene
             frameHeight: RUN_FRAME_HEIGHT
         });
         this.load.image('chicou-bougou-bubble', ASSET_BASE + 'assets/chicou-bougou-bubble.png');
-        this.load.image('dialog-lao', ASSET_BASE + 'assets/Dialog_lao.jpeg');
-        this.load.image('dialog-chicou', ASSET_BASE + 'assets/Dialog_chicou.jpeg');
+        this.load.image('dialog-lao', ASSET_BASE + 'assets/Dialog_lao.png');
+        this.load.image('dialog-chicou', ASSET_BASE + 'assets/Dialog_chicou.png');
         this.load.spritesheet('lao-actions-sheet', ASSET_BASE + 'assets/lao-actions.png', {
             frameWidth: ACTION_FRAME_WIDTH,
             frameHeight: ACTION_FRAME_HEIGHT
@@ -193,10 +193,12 @@ class Game extends Phaser.Scene
         this.dialogueLao = this.add.image(width / 2, height / 2, 'dialog-lao')
             .setDisplaySize(width, height)
             .setDepth(10)
+            .setAlpha(0.8)
             .setVisible(false);
         this.dialogueChicou = this.add.image(width / 2, height / 2, 'dialog-chicou')
             .setDisplaySize(width, height)
             .setDepth(10)
+            .setAlpha(0.8)
             .setVisible(false);
         this.dialogueText = this.add.text(width / 2, height * 0.48, '', {
             fontFamily: 'Arial, sans-serif',
