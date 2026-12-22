@@ -558,23 +558,7 @@ class Game extends Phaser.Scene
 
     endDialogue ()
     {
-        this.dialogueState = 'none';
-        this.dialogueChicou.setVisible(false);
-        this.dialogueLao.setVisible(false);
-        this.dialogueText.setVisible(false);
-        this.cinematicActive = false;
-        this.distanceTravelled = 0;
-
-        if (this.typewriterTimer)
-        {
-            this.typewriterTimer.remove();
-            this.typewriterTimer = null;
-        }
-
-        this.dogAction.setVisible(false);
-        this.idleCat.setVisible(true);
-        this.idleCat.play('chicou-breathe-stand', true);
-        this.scheduleIdle();
+        this.game.destroy(true);
     }
 
     update (time, delta)
