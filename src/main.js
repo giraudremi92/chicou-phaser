@@ -30,6 +30,8 @@ const ACTION_BREATHE_END = 19;
 const CINEMATIC_DISTANCE = 300;
 const BOUGOU_DURATION = 3000;
 const DIALOG_DURATION = 4000;
+const CHICOU_DIALOGUE = "Chicou : Ha mais c'est toi Lao le Gredin !!";
+const LAO_DIALOGUE = "Lao : Oui je me suis échappé aussi ^^";
 
 class Game extends Phaser.Scene
 {
@@ -196,6 +198,17 @@ class Game extends Phaser.Scene
             .setDisplaySize(width, height)
             .setDepth(10)
             .setVisible(false);
+        this.dialogueText = this.add.text(width / 2, height * 0.48, '', {
+            fontFamily: 'Arial, sans-serif',
+            fontSize: '30px',
+            color: '#ffffff',
+            stroke: '#000000',
+            strokeThickness: 4,
+            align: 'center',
+            wordWrap: { width: width * 0.5, useAdvancedWrap: true },
+            lineSpacing: 8,
+            resolution: 2
+        }).setOrigin(0.5).setDepth(11).setVisible(false);
         this.scaredCat = this.add.sprite(catX, catY, 'chicou-actions-sheet', 0).setScale(CAT_ACTION_SCALE).setFlipX(true);
         this.scaredCat.setVisible(false);
         this.dog = this.add.sprite(width + 120, catY, 'lao-run-sheet', 0).setFlipX(true);
@@ -462,12 +475,14 @@ class Game extends Phaser.Scene
 
     startDialogue ()
     {
-        this.dialogueLao.setVisible(true);
-        this.dialogueChicou.setVisible(false);
+        this.dialogueChicou.setVisible(true);
+        this.dialogueLao.setVisible(false);
+        this.dialogueText.setText(CHICOU_DIALOGUE).setVisible(true);
         this.cinematicTimer = this.time.delayedCall(DIALOG_DURATION, () =>
         {
-            this.dialogueLao.setVisible(false);
-            this.dialogueChicou.setVisible(true);
+            this.dialogueChicou.setVisible(false);
+            this.dialogueLao.setVisible(true);
+            this.dialogueText.setText(LAO_DIALOGUE);
             this.cinematicTimer = null;
         });
     }
