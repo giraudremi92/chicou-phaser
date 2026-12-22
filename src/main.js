@@ -29,6 +29,7 @@ const ACTION_BREATHE_START = 16;
 const ACTION_BREATHE_END = 19;
 const CINEMATIC_DISTANCE = 300;
 const BOUGOU_DURATION = 3000;
+const DIALOG_DURATION = 4000;
 
 class Game extends Phaser.Scene
 {
@@ -60,6 +61,8 @@ class Game extends Phaser.Scene
             frameHeight: RUN_FRAME_HEIGHT
         });
         this.load.image('chicou-bougou-bubble', ASSET_BASE + 'assets/chicou-bougou-bubble.png');
+        this.load.image('dialog-lao', ASSET_BASE + 'assets/Dialog_lao.jpeg');
+        this.load.image('dialog-chicou', ASSET_BASE + 'assets/Dialog_chicou.jpeg');
         this.load.spritesheet('lao-actions-sheet', ASSET_BASE + 'assets/lao-actions.png', {
             frameWidth: ACTION_FRAME_WIDTH,
             frameHeight: ACTION_FRAME_HEIGHT
@@ -185,6 +188,14 @@ class Game extends Phaser.Scene
         this.yawnCat.setVisible(false);
         this.sleepCat = this.add.image(catX, height * 0.85, 'chicou-sleep').setScale(CAT_IMAGE_SCALE);
         this.sleepCat.setVisible(false);
+        this.dialogueLao = this.add.image(width / 2, height / 2, 'dialog-lao')
+            .setDisplaySize(width, height)
+            .setDepth(10)
+            .setVisible(false);
+        this.dialogueChicou = this.add.image(width / 2, height / 2, 'dialog-chicou')
+            .setDisplaySize(width, height)
+            .setDepth(10)
+            .setVisible(false);
         this.scaredCat = this.add.sprite(catX, catY, 'chicou-actions-sheet', 0).setScale(CAT_ACTION_SCALE).setFlipX(true);
         this.scaredCat.setVisible(false);
         this.dog = this.add.sprite(width + 120, catY, 'lao-run-sheet', 0).setFlipX(true);
@@ -446,6 +457,19 @@ class Game extends Phaser.Scene
     breatheDog ()
     {
         this.dogAction.play('lao-breathe-sit', true);
+        this.startDialogue();
+    }
+
+    startDialogue ()
+    {
+        this.dialogueLao.setVisible(true);
+        this.dialogueChicou.setVisible(false);
+        this.cinematicTimer = this.time.delayedCall(DIALOG_DURATION, () =>
+        {
+            this.dialogueLao.setVisible(false);
+            this.dialogueChicou.setVisible(true);
+            this.cinematicTimer = null;
+        });
     }
 
     update (time, delta)
