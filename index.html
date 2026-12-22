@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Test du sprite Chicou</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+      }
+
+      #game {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+      }
+
+      #game canvas {
+        display: block;
+        touch-action: none;
+      }
+
+      #orientation-message {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        box-sizing: border-box;
+        padding: 24px;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 12px;
+        color: #fff;
+        background: #111;
+        text-align: center;
+        font-family: system-ui, sans-serif;
+      }
+
+      #orientation-message strong {
+        font-size: 28px;
+      }
+
+      #orientation-message span {
+        font-size: 18px;
+      }
+
+      @media (orientation: portrait) {
+        body.mobile-device #orientation-message {
+          display: flex;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="game"></main>
+    <div id="orientation-message" role="status" aria-live="polite">
+      <strong>Tourne ton appareil</strong>
+      <span>Pour jouer, mets ton téléphone en paysage.</span>
+    </div>
+    <script>
+      const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches);
+
+      if (isMobileDevice)
+      {
+        document.body.classList.add('mobile-device');
+      }
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
