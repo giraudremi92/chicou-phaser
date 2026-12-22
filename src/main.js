@@ -29,7 +29,6 @@ const ACTION_BREATHE_START = 16;
 const ACTION_BREATHE_END = 19;
 const CINEMATIC_DISTANCE = 300;
 const BOUGOU_DURATION = 3000;
-const DIALOG_DURATION = 4000;
 const CHICOU_DIALOGUE = "Chicou : Ha mais c'est toi Lao le Gredin !!";
 const LAO_DIALOGUE = "Lao : Oui je me suis échappé aussi ^^";
 
@@ -47,6 +46,10 @@ class Game extends Phaser.Scene
         this.bougouPlayed = false;
         this.bougouActive = false;
         this.bougouTimer = null;
+        this.dialogueState = 'none';
+        this.dialogueCharIndex = 0;
+        this.dialogueFullText = '';
+        this.typewriterTimer = null;
     }
 
     preload ()
@@ -224,6 +227,25 @@ class Game extends Phaser.Scene
         this.bougouPlayed = false;
         this.bougouActive = false;
         this.bougouTimer = null;
+
+        this.input.keyboard.on('keydown', (event) =>
+        {
+            if (this.cinematicActive && this.dialogueState !== 'none' && !event.repeat)
+            {
+                if (event.code === 'Space' || event.code === 'Enter')
+                {
+                    this.advanceDialogue();
+                }
+            }
+        });
+
+        this.input.on('pointerdown', () =>
+        {
+            if (this.cinematicActive && this.dialogueState !== 'none')
+            {
+                this.advanceDialogue();
+            }
+        });
     }
 
     clearBougouTimer ()
@@ -477,16 +499,82 @@ class Game extends Phaser.Scene
 
     startDialogue ()
     {
+        this.dialogueState = 'chicou';
         this.dialogueChicou.setVisible(true);
         this.dialogueLao.setVisible(false);
-        this.dialogueText.setText(CHICOU_DIALOGUE).setVisible(true);
-        this.cinematicTimer = this.time.delayedCall(DIALOG_DURATION, () =>
+        this.startTypewriter(CHICOU_DIALOGUE);
+    }
+
+    startTypewriter (text)
+    {
+        this.dialogueFullText = text;
+        this.dialogueCharIndex = 0;
+        this.dialogueText.setText('').setVisible(true);
+
+        if (this.typewriterTimer)
         {
+            this.typewriterTimer.remove();
+        }
+
+        this.typewriterTimer = this.time.addEvent({
+            delay: 50,
+            callback: () =>
+            {
+                this.dialogueCharIndex++;
+                this.dialogueText.setText(this.dialogueFullText.substring(0, this.dialogueCharIndex));
+
+                if (this.dialogueCharIndex >= this.dialogueFullText.length)
+                {
+                    this.typewriterTimer.remove();
+                    this.typewriterTimer = null;
+                }
+            },
+            loop: true
+        });
+    }
+
+    advanceDialogue ()
+    {
+        if (this.typewriterTimer)
+        {
+            this.typewriterTimer.remove();
+            this.typewriterTimer = null;
+            this.dialogueText.setText(this.dialogueFullText);
+            return;
+        }
+
+        if (this.dialogueState === 'chicou')
+        {
+            this.dialogueState = 'lao';
             this.dialogueChicou.setVisible(false);
             this.dialogueLao.setVisible(true);
-            this.dialogueText.setText(LAO_DIALOGUE);
-            this.cinematicTimer = null;
-        });
+            this.startTypewriter(LAO_DIALOGUE);
+        }
+        else if (this.dialogueState === 'lao')
+        {
+            this.endDialogue();
+        }
+    }
+
+    endDialogue ()
+    {
+        this.dialogueState = 'none';
+        this.dialogueChicou.setVisible(false);
+        this.dialogueLao.setVisible(false);
+        this.dialogueText.setVisible(false);
+        this.cinematicActive = false;
+        this.distanceTravelled = 0;
+
+        if (this.typewriterTimer)
+        {
+            this.typewriterTimer.remove();
+            this.typewriterTimer = null;
+        }
+
+        this.dogAction.setVisible(false);
+        this.idleCat.setVisible(true);
+        this.idleCat.play('chicou-breathe-stand', true);
+        this.scheduleIdle();
     }
 
     update (time, delta)
